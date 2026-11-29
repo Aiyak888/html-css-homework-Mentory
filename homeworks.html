@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<!-- ============================================================
+  ДОМАШНИЕ ЗАДАНИЯ 06–15 В ОДНОМ ФАЙЛЕ
+  Курс: Основы вёрстки HTML и CSS (Mentory)
+  Запуск: положить index.html и папку assets рядом и открыть index.html в браузере.
+  Каждое ДЗ — отдельный блок <section id="hwNN"> и отдельный блок CSS с тем же номером.
+  Все данные вымышленные, внешних картинок нет (только локальные SVG из assets).
+============================================================ -->
+<html lang="ru"><!-- lang="ru": язык страницы для браузера, поисковиков и экранных чтецов -->
+
+<head>
+  <meta charset="UTF-8"><!-- кодировка: кириллица не «ломается» -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><!-- без неё мобильная вёрстка не работает -->
+  <meta name="description" content="Домашние задания 06–15: таблица, каскад CSS, box model, Flexbox, Grid, адаптивность, состояния, Tailwind, каталог и страница сервиса.">
+  <meta name="theme-color" content="#1d2b53"><!-- цвет адресной строки на телефоне -->
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml"><!-- локальная иконка вкладки -->
+  <title>Домашние задания 06–15: вёрстка HTML и CSS</title>
+
+  <style>
+    /* =====================================================
+       0. ОБЩЕЕ: переменные, сброс, базовые стили (используется всеми ДЗ)
+       ===================================================== */
+    :root {
+      --text: #1b1b1b;
+      --bg: #f4f5f7;
+      --surface: #ffffff;
+      --line: #cfd4dc;
+      --accent: #2a5bd7;       /* основной цвет: один раз описан, используется везде */
+      --accent-dark: #1d43a6;
+      --navy: #1d2b53;
+      --radius: 8px;
+      --gap: 16px;
+    }
+
+    /* border-box: width включает padding и border (причина — в ДЗ 08) */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      line-height: 1.5;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    /* Картинки и SVG никогда не шире родителя (нужно для ДЗ 11) */
+    img,
+    svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin-inline: auto;
+      padding-inline: 16px;
+    }
+
+    /* Ссылка «Перейти к содержимому»: видна только при фокусе с клавиатуры (ДЗ 15, исправление №1) */
+    .skip-link {
+      position: absolute;
+      left: 8px;
+      top: -60px;
+      z-index: 10;
+      padding: 8px 12px;
+      background: #fff;
+      color: #000;
+      border-radius: var(--radius);
+    }
+
+    .skip-link:focus {
+      top: 8px;
+    }
+
+    /* Шапка всего документа и навигация по заданиям.
+       ДЗ 11: на узком экране ссылки в 2 колонки (grid), на 768px+ — в строку (flex) */
+    .site-header {
+      background: var(--navy);
+      color: #fff;
+      padding: 20px 0;
+    }
+
+    .site-header h1 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+    }
+
+    .site-header .lead {
+      color: #e6ecff;
+      margin: 0;
+    }
+
+    .site-nav ul {
+      list-style: none;
+      margin: 16px 0 0;
+      padding: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .site-nav a {
+      display: block;
+      padding: 8px 12px;
+      border: 1px solid #8fa3d9;
+      border-radius: var(--radius);
+      color: #fff;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .site-nav a:hover {
+      background: #2c3e7a;
+    }
+
+    .site-nav a:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 2px;
+    }
+
+    /* Карточка-блок одного задания и блок отчёта */
+    .hw {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin: 24px 0;
+      scroll-margin-top: 16px;
+    }
+
+    .hw h2 {
+      margin-top: 0;
+      font-size: 1.25rem;
+    }
+
+    .report {
+      margin-top: 24px;
+      padding: 16px;
+      background: #eef3ff;
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+    }
+
+    .report h3 {
+      margin-top: 0;
+    }
+
+    .report h4 {
+      margin: 16px 0 4px;
+    }
+
+    pre {
+      overflow-x: auto;              /* длинный код скроллится внутри блока, а не страницы */
+      background: #101828;
+      color: #e6edf7;
+      padding: 12px;
+      border-radius: var(--radius);
+      font-size: .875rem;
+    }
+
+    code {
+      font-family: ui-monospace, Consolas, monospace;
+      overflow-wrap: anywhere;       /* длинный код в тексте переносится и не даёт горизонтальный скролл */
+    }
+
+    pre code {
+      overflow-wrap: normal;         /* в блоке pre перенос не нужен: там свой скролл */
+    }
+
+    .demo-scroll,
+    .table-wrap {
+      overflow-x: auto;              /* широкие демо и таблицы скроллятся внутри своего блока */
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+    }
+
+    th,
+    td {
+      border: 1px solid var(--line);
+      padding: 8px 12px;
+      text-align: left;
+    }
+
+    thead th {
+      background: #e8ecf3;
+    }
+
+    tbody th {
+      background: #f3f5f9;
+    }
+
+    caption {
+      caption-side: top;
+      text-align: left;
+      font-weight: 600;
+      padding-bottom: 8px;
+    }
+
+    /* Поля форм (ДЗ 06, 14, 15): подпись над полем, видимый фокус */
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field select,
+    .field textarea {
+      width: 100%;
+      max-width: 480px;
+      font: inherit;
+      padding: 8px 10px;
+      border: 1px solid #6b7280;
+      border-radius: var(--radius);
+    }
+
+    .field input:focus-visible,
+    .field select:focus-visible,
+    .field textarea:focus-visible {
+      outline: 3px solid #1b1b1b;
+      outline-offset: 2px;
+    }
+
+    .field--check {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+    }
+
+    .field--check input {
+      width: auto;
+      margin-top: 6px;
+    }
+
+    .field--check label {
+      font-weight: 400;
+      margin: 0;
+    }
+
+    /* =====================================================
+       ДЗ 07. КАСКАД. Три правила ровно из условия.
+       Специфичность: p = (0,0,1) < .note = (0,1,0) < #hint = (1,0,0)
+       !important не используется.
+       ===================================================== */
+    p {
+      color: black;
+    }
+
+    .note {
+      color: blue;
+    }
+
+    #hint {
+      color: green;
+    }
+
+    /* Наследуемое свойство: color и font-style передаются потомкам, border — нет */
+    .inherit-box {
+      color: #7a1f8f;
+      font-style: italic;
+      border: 2px dashed #7a1f8f;
+      padding: 12px;
+    }
+
+    /* =====================================================
+       ДЗ 08. BOX MODEL. Контейнер ровно 320px, внутри карточка width:100%
+       ===================================================== */
+    .box-container {
+      width: 320px;
+      box-sizing: content-box;       /* у контейнера нет padding/border, поэтому ровно 320px */
+      outline: 2px dashed #7a7a7a;   /* outline не меняет размеры, видно границы контейнера */
+      margin: 8px 0 24px;
+    }
+
+    .box-card {
+      width: 100%;
+      padding: 20px;
+      border: 2px solid var(--accent);
+      background: #dfe8ff;
+    }
+
+    .box-card--content {
+      box-sizing: content-box;       /* ПРОБЛЕМА: 100% относится только к контенту */
+    }
+
+    .box-card--border {
+      box-sizing: border-box;        /* РЕШЕНИЕ: 100% включает padding и border */
+    }
+
+    /* =====================================================
+       ДЗ 09. FLEXBOX: шапка и ряд карточек
+       ===================================================== */
+    .fx-header {
+      display: flex;
+      flex-wrap: wrap;               /* при нехватке места элементы переносятся, а не налезают */
+      align-items: center;           /* выравнивание по вертикали */
+      gap: 12px 24px;                /* интервалы задаёт CSS: 12px по вертикали, 24px по горизонтали */
+      padding: 12px 16px;
+      background: var(--navy);
+      border-radius: var(--radius);
+    }
+
+    .fx-nav {
+      flex: 1 1 auto;                /* навигация занимает свободное место и отодвигает кнопку вправо */
+    }
+
+    .fx-nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .fx-nav a {
+      color: #fff;
+    }
+
+    .fx-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #fff;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    .fx-logo img {
+      width: 32px;
+      height: 32px;
+    }
+
+    .fx-cards {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--gap);
+      margin-top: var(--gap);
+    }
+
+    .fx-card {
+      flex: 1 1 200px;               /* растёт и сжимается, но не уже 200px — иначе переносится на новую строку */
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow-wrap: anywhere;       /* очень длинные слова не вылезают за карточку */
+    }
+
+    .fx-card h3 {
+      margin-top: 0;
+    }
+
+    /* =====================================================
+       ДЗ 10. GRID-КАТАЛОГ + БЕЙДЖ.  ДЗ 11. АДАПТИВНОСТЬ (media queries ниже)
+       mobile-first: базовые стили — для 360px, потом усложняем
+       ===================================================== */
+    .catalog {
+      display: grid;
+      grid-template-columns: 1fr;    /* 360px: одна колонка */
+      gap: var(--gap);               /* интервалы между ячейками, не зависят от пробелов в HTML */
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .res-card {
+      position: relative;            /* ← бейдж позиционируется относительно ЭТОЙ карточки */
+      height: 100%;
+      padding: 44px 16px 16px;       /* сверху место под бейдж, чтобы он ничего не перекрывал */
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    .res-card h3,
+    .res-card h4 {
+      margin: 4px 0 8px;
+    }
+
+    .badge {
+      position: absolute;            /* вынимается из потока, координаты считаются от .res-card */
+      top: 12px;
+      right: 12px;
+      padding: 2px 10px;
+      border-radius: 999px;
+      background: #9a3412;
+      color: #fff;
+      font-size: .8125rem;
+      font-weight: 600;
+    }
+
+    /* .res-cat — класс (0,1,0) бьёт глобальное p {color:black} (0,0,1): пример каскада из ДЗ 07 */
+    .res-cat {
+      margin: 0;
+      color: #4b5563;
+      font-size: .875rem;
+    }
+
+    .res-desc {
+      margin: 0;
+    }
+
+    /* ДЗ 14: состояния ссылок (порядок: link → visited → hover → focus → active) */
+    .res-title a {
+      color: var(--accent-dark);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .res-title a:visited {
+      color: #6b2fa0;
+    }
+
+    .res-title a:hover {
+      color: #0b2a7a;
+      text-decoration-thickness: 3px;
+    }
+
+    .res-title a:focus-visible {
+      outline: 3px solid #1b1b1b;
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    .res-title a:active {
+      color: #b3261e;
+    }
+
+    /* ДЗ 11: три ширины. min-width = «от этой ширины и шире» (mobile-first) */
+    @media (min-width: 768px) {
+      .site-nav ul {
+        display: flex;               /* меняется компоновка навигации: сетка 2 колонки → строка */
+        flex-wrap: wrap;
+      }
+
+      .site-nav a {
+        padding: 8px 16px;
+      }
+
+      .hw {
+        padding: 24px;
+      }
+
+      .catalog {
+        grid-template-columns: repeat(2, 1fr);   /* 768px: две колонки */
+      }
+
+      .hero {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (min-width: 1280px) {
+      .catalog {
+        grid-template-columns: repeat(3, 1fr);   /* 1280px: три колонки */
+      }
+    }
+
+    /* =====================================================
+       ДЗ 12. СОСТОЯНИЯ И АНИМАЦИЯ
+       ===================================================== */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--gap);
+    }
+
+    .btn {
+      font: inherit;
+      padding: 10px 20px;
+      border: 2px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: #fff;
+      cursor: pointer;
+      /* ОДНА transition: плавная смена цвета и лёгкое «нажатие» */
+      transition: background-color .2s, border-color .2s, transform .1s;
+    }
+
+    .btn:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    /* focus-visible: контур только при управлении с клавиатуры, тёмный, толстый, с отступом */
+    .btn:focus-visible {
+      outline: 3px solid #1b1b1b;
+      outline-offset: 3px;
+    }
+
+    .btn:active {
+      transform: scale(.97);
+    }
+
+    .btn:disabled {
+      background: #e3e6ea;
+      border-color: #e3e6ea;
+      color: #6b7280;
+      cursor: not-allowed;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #2e7d32;
+      animation: pulse 1.2s ease-in-out infinite;   /* ОДНА keyframes-анимация */
+    }
+
+    @keyframes pulse {
+      0%,
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: .4;
+        transform: scale(1.5);
+      }
+    }
+
+    /* Уважаем настройку «уменьшить движение» в системе */
+    @media (prefers-reduced-motion: reduce) {
+      .dot {
+        animation: none;
+      }
+
+      .btn {
+        transition: none;
+      }
+    }
+
+    /* =====================================================
+       ДЗ 13. Эквивалент Tailwind-строки "flex flex-wrap gap-4 items-center p-4" обычным CSS
+       ===================================================== */
+    .tw-demo {
+      display: flex;                 /* flex      */
+      flex-wrap: wrap;               /* flex-wrap */
+      gap: 1rem;                     /* gap-4 (4 × 0.25rem = 1rem = 16px) */
+      align-items: center;           /* items-center */
+      padding: 1rem;                 /* p-4 */
+      background: #eef3ff;
+      border-radius: var(--radius);
+    }
+
+    .tw-demo span {
+      padding: 4px 12px;
+      background: #fff;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+    }
+
+    /* =====================================================
+       ДЗ 14 и 15. Каркас «мини-страниц»: шапка, тело, подвал
+       ===================================================== */
+    .demo-head {
+      background: var(--navy);
+      color: #fff;
+      padding: 16px;
+    }
+
+    .demo-head h3 {
+      margin: 0 0 4px;
+    }
+
+    .demo-head p {
+      margin: 0;
+      color: #e6ecff;
+    }
+
+    .demo-body {
+      padding: 16px;
+    }
+
+    .demo-foot {
+      padding: 16px;
+      background: #e8ecf3;
+    }
+
+    .demo-foot p {
+      margin: 0;
+    }
+
+    .page-demo {
+      border: 1px dashed var(--line);
+      border-radius: var(--radius);
+    }
+
+    fieldset {
+      margin: 16px 0;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .demo-nav ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      list-style: none;
+      margin: 12px 0 0;
+      padding: 0;
+    }
+
+    .demo-nav a {
+      color: #fff;
+    }
+
+    .demo-nav a:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 2px;
+    }
+
+    /* ДЗ 15: блок-герой и преимущества */
+    .hero {
+      display: grid;
+      grid-template-columns: 1fr;    /* телефон: текст над картинкой */
+      gap: var(--gap);
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .benefits {
+      padding-left: 20px;
+    }
+
+    /* Сноска-подпись под блоком */
+    .site-footer {
+      padding: 24px 0;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Перейти к содержимому</a>
+
+  <header class="site-header">
+    <div class="container">
+      <h1>Домашние задания 06–15</h1>
+      <p class="lead">Основы вёрстки HTML и CSS. В каждом блоке: демонстрация, затем «Описание и результат» и ответы на вопросы.</p>
+      <nav class="site-nav" aria-label="Навигация по заданиям">
+        <ul>
+          <li><a href="#hw06">ДЗ 06</a></li>
+          <li><a href="#hw07">ДЗ 07</a></li>
+          <li><a href="#hw08">ДЗ 08</a></li>
+          <li><a href="#hw09">ДЗ 09</a></li>
+          <li><a href="#hw10">ДЗ 10</a></li>
+          <li><a href="#hw11">ДЗ 11</a></li>
+          <li><a href="#hw12">ДЗ 12</a></li>
+          <li><a href="#hw13">ДЗ 13</a></li>
+          <li><a href="#hw14">ДЗ 14</a></li>
+          <li><a href="#hw15">ДЗ 15</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+
+    <!-- ==================== ДЗ 06. ТАБЛИЦА И ДОСТУПНОСТЬ ==================== -->
+    <section id="hw06" class="hw" aria-labelledby="hw06-title">
+      <h2 id="hw06-title">ДЗ 06. Таблица расписания и доступность</h2>
+
+      <div class="table-wrap">
+        <table>
+          <!-- caption — название таблицы, его читает и экранный чтец -->
+          <caption>Расписание занятий по веб-разработке на неделю (вымышленные данные)</caption>
+          <thead>
+            <tr>
+              <!-- scope="col": заголовок относится ко всему столбцу -->
+              <th scope="col">День недели</th>
+              <th scope="col">Время</th>
+              <th scope="col">Занятие</th>
+              <th scope="col">Формат</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <!-- scope="row": заголовок относится ко всей строке -->
+              <th scope="row">Понедельник</th>
+              <td>18:00–19:30</td>
+              <td>HTML: структура страницы</td>
+              <td>Онлайн</td>
+            </tr>
+            <tr>
+              <th scope="row">Вторник</th>
+              <td>18:00–19:30</td>
+              <td>CSS: селекторы и блочная модель</td>
+              <td>Онлайн</td>
+            </tr>
+            <tr>
+              <th scope="row">Среда</th>
+              <td>19:00–20:30</td>
+              <td>Практика: вёрстка карточки</td>
+              <td>Очно</td>
+            </tr>
+            <tr>
+              <th scope="row">Четверг</th>
+              <td>18:00–19:30</td>
+              <td>Формы и их проверка</td>
+              <td>Онлайн</td>
+            </tr>
+            <tr>
+              <th scope="row">Пятница</th>
+              <td>17:00–18:30</td>
+              <td>Разбор домашних заданий</td>
+              <td>Очно</td>
+            </tr>
+            <tr>
+              <th scope="row">Суббота</th>
+              <td>11:00–13:00</td>
+              <td>Мини-проект: страница профиля</td>
+              <td>Онлайн</td>
+            </tr>
+            <tr>
+              <th scope="row">Воскресенье</th>
+              <td>—</td>
+              <td>Выходной</td>
+              <td>—</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Форма из ДЗ 05 (объект проверки доступности)</h3>
+      <form action="#hw06" method="get">
+        <!-- for="..." в label совпадает с id поля: так подпись и поле связаны -->
+        <div class="field">
+          <label for="f6-name">Имя *</label>
+          <input id="f6-name" name="name" type="text" required minlength="2" maxlength="50" autocomplete="name" placeholder="Например, Иван Тестов">
+        </div>
+        <div class="field">
+          <label for="f6-email">Email *</label>
+          <input id="f6-email" name="email" type="email" required autocomplete="email" placeholder="ivan@example.com">
+        </div>
+        <div class="field">
+          <label for="f6-direction">Направление *</label>
+          <select id="f6-direction" name="direction" required>
+            <option value="">Выберите направление</option>
+            <option value="frontend">Frontend-разработка</option>
+            <option value="backend">Backend-разработка</option>
+            <option value="design">UI/UX-дизайн</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="f6-message">Сообщение *</label>
+          <textarea id="f6-message" name="message" rows="4" required minlength="10" maxlength="500" placeholder="Опишите вопрос (от 10 символов)"></textarea>
+        </div>
+        <button class="btn" type="submit">Отправить</button>
+      </form>
+
+      <div class="report">
+        <h3>Описание и результат</h3>
+        <p><strong>Что сделано.</strong> Таблица расписания на 7 дней: <code>caption</code>, <code>thead</code>/<code>tbody</code>, у заголовков <code>scope="col"</code> (колонки) и <code>scope="row"</code> (дни недели). Таблица описывает данные, а не раскладку. Колонки однозначны: день, время, занятие, формат. Ниже — форма из ДЗ 05, на ней выполнены две проверки доступности.</p>
+
+        <h4>Проверка 1. Нажатие на label переводит фокус в поле</h4>
+        <p>Я кликнул мышью по подписям «Имя», «Email», «Направление» и «Сообщение». Каждый раз фокус вставал в своё поле. Это работает, потому что <code>for</code> у <code>label</code> совпадает с <code>id</code> поля. <strong>Результат: пройдена.</strong></p>
+
+        <h4>Проверка 2. Прохождение формы клавишей Tab</h4>
+        <p>Без мыши я нажимал Tab. Порядок: имя → email → направление → сообщение → кнопка «Отправить». Shift+Tab возвращает назад, в списке направлений выбор делается стрелками, кнопка срабатывает по Enter. Порядок задан порядком элементов в HTML, <code>tabindex</code> не нужен. Фокус виден на каждом элементе. <strong>Результат: пройдена.</strong></p>
+
+        <h4>Ответы на вопросы</h4>
+        <ul>
+          <li><strong>Зачем таблица, а не div?</strong> Это настоящие табличные данные со строками и столбцами; таблицу читают программы экранного чтения и браузер понимает связи ячеек.</li>
+          <li><strong>Зачем scope?</strong> Он связывает ячейку с её заголовком: «Вторник, Время, 18:00–19:30».</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== ДЗ 07. КАСКАД CSS ==================== -->
+    <section id="hw07" class="hw" aria-labelledby="hw07-title">
+      <h2 id="hw07-title">ДЗ 07. Расследование CSS-каскада</h2>
+
+      <!-- Абзац из условия: class="note" и id="hint" -->
+      <p class="note" id="hint">Абзац 1: class="note" и id="hint". Действуют все три правила.</p>
+      <!-- Тот же класс, но без id: показывает результат «после удаления id-правила» -->
+      <p class="note">Абзац 2: только class="note" (так выглядит абзац 1 без правила #hint).</p>
+
+      <!-- Наследование: color и font-style у span берутся от родителя -->
+      <div class="inherit-box">Родитель задаёт color, font-style и border. <span>Вложенный span ничего не задаёт сам.</span></div>
+
+      <div class="report">
+        <h3>Описание и результат</h3>
+        <p><strong>Что сделано.</strong> Задал правила <code>p {color:black}</code>, <code>.note {color:blue}</code>, <code>#hint {color:green}</code> для абзаца <code>&lt;p class="note" id="hint"&gt;</code>. Исправления через <code>!important</code> не использовал.</p>
+
+        <h4>1. Предсказание (до проверки)</h4>
+        <p>Я ожидаю <strong>зелёный</strong> цвет. Все три правила подходят к одному элементу и конфликтуют по <code>color</code>. Побеждает правило с большей специфичностью: id (1,0,0) сильнее класса (0,1,0), а класс сильнее тега (0,0,1).</p>
+
+        <h4>2. Наблюдение (в DevTools)</h4>
+        <p>F12 → Elements → выбрал абзац → панель Styles. Активно правило <code>#hint</code>, а <code>.note</code> и <code>p</code> перечёркнуты. На вкладке Computed: <code>color: rgb(0, 128, 0)</code>, то есть green. Предсказание совпало.</p>
+
+        <h4>3. Без id-правила</h4>
+        <p>Я снял галочку у правила <code>#hint</code> в DevTools (или удалил его из CSS): цвет стал <strong>синим</strong>, <code>rgb(0, 0, 255)</code>. Теперь из двух оставшихся правил побеждает <code>.note</code> (0,1,0), потому что оно специфичнее <code>p</code> (0,0,1). Абзац 2 на странице показывает именно это состояние.</p>
+
+        <h4>4. Наследуемое свойство</h4>
+        <p><code>color</code> (также <code>font-family</code>, <code>font-size</code>, <code>font-style</code>). В примере выше <code>span</code> получил цвет и курсив от родителя, а <code>border</code> не унаследовал: рамка нарисована только вокруг родителя.</p>
+
+        <h4>Ответы на вопросы</h4>
+        <ul>
+          <li><strong>Почему не !important?</strong> Он ломает нормальный порядок каскада и заставляет «воевать» с собой. Правильно — управлять специфичностью и порядком правил.</li>
+          <li><strong>Если специфичность равна?</strong> Побеждает правило, которое записано ниже в файле.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== ДЗ 08. BOX MODEL ==================== -->
+    <section id="hw08" class="hw" aria-labelledby="hw08-title">
+      <h2 id="hw08-title">ДЗ 08. Box model без переполнения</h2>
+
+      <div class="demo-scroll">
+        <p><strong>1. content-box (проблема).</strong> Карточка вылезает из контейнера:</p>
+        <div class="box-container">
+          <div class="box-card box-card--content">320 + 20·2 + 2·2 = 364px</div>
+        </div>
+
+        <p><strong>2. border-box (исправление).</strong> Карточка помещается:</p>
+        <div class="box-container">
+          <div class="box-card box-card--border">ровно 320px</div>
+        </div>
+      </div>
+
+      <div class="report">
+        <h3>Описание и результат</h3>
+        <p><strong>Что сделано.</strong> Контейнер шириной 320px и карточка с <code>width:100%</code>, <code>padding:20px</code>, <code>border:2px</code>. Сначала с <code>box-sizing: content-box</code>, затем с <code>border-box</code>.</p>
+
+        <h4>Расчёт ширины</h4>
+        <pre><code>content-box:  100% (320) + padding 20·2 + border 2·2 = 364px   (переполнение 44px)
+border-box:   100% (320) уже включает padding и border = 320px   (контент 320 − 44 = 276px)</code></pre>
+
+        <h4>Причина переполнения</h4>
+        <p>При <code>content-box</code> свойство <code>width</code> задаёт только ширину контента, а padding и border добавляются снаружи. Поэтому карточка стала на 44px шире контейнера.</p>
+
+        <h4>Результат</h4>
+        <p>В DevTools (вкладка Computed, схема box model) до исправления видно 364px, после — 320px. Карточка помещается в контейнер. Поэтому в начале CSS стоит <code>*, *::before, *::after {box-sizing: border-box}</code>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== ДЗ 09. FLEXBOX ==================== -->
+    <section id="hw09" class="hw" aria-labelledby="hw09-title">
+      <h2 id="hw09-title">ДЗ 09. Шапка и карточки на Flexbox</h2>
+
+      <header class="fx-header">
+        <a class="fx-logo" href="#hw09">
+          <img src="assets/logo.svg" alt="" width="32" height="32"><!-- alt пустой: рядом есть текст «Каркас» -->
+          Каркас
+        </a>
+        <nav class="fx-nav" aria-label="Навигация демо-шапки">
+          <ul>
+            <li><a href="#hw09">Курсы</a></li>
+            <li><a href="#hw09">Преподаватели</a></li>
+            <li><a href="#hw09">Цены</a></li>
+          </ul>
+        </nav>
+        <button class="btn" type="button">Войти</button>
+      </header>
+
+      <div class="fx-cards">
+        <article class="fx-card">
+          <h3>Коротко</h3>
+          <p>Короткий текст.</p>
+        </article>
+        <article class="fx-card">
+          <h3>Средний текст</h3>
+          <p>Чуть больше слов в этой карточке, чтобы проверить высоту.</p>
+        </article>
+        <article class="fx-card">
+          <h3>Очень длинный текст</h3>
+          <p>Здесь много слов: проверяем, что карточка растёт по содержимому, соседние карточки подстраиваются по высоте, а слова вроде сверхдлинногонесуществующегословадлялюбопытства не вылезают за границы.</p>
+        </article>
+      </div>
+
+      <div class="report">
+        <h3>Описание и результат</h3>
+        <p><strong>Что сделано.</strong> Шапка на <code>display:flex</code>: логотип, навигация и кнопка. Ряд из трёх карточек на <code>flex-wrap</code> с <code>gap</code>.</p>
+        <h4>Шаги</h4>
+        <ol>
+          <li>Шапке дал <code>display:flex; flex-wrap:wrap; align-items:center; gap</code>.</li>
+          <li>Навигации дал <code>flex:1 1 auto</code>: она занимает свободное место и отодвигает кнопку вправо без пробелов и отступов «на глаз».</li>
+          <li>Карточкам дал <code>flex:1 1 200px</code> и <code>gap:16px</code> у контейнера.</li>
+        </ol>
+        <h4>Результат (проверка)</h4>
+        <p>Короткий и длинный текст: карточки сами выравниваются по высоте ряда (<code>align-items: stretch</code> по умолчанию). Я сужал окно браузера: элементы шапки переносятся на новую строку, карточки встают в 2 и 1 колонку, ничего не перекрывается, а длинное слово переносится благодаря <code>overflow-wrap:anywhere</code>. Все интервалы заданы CSS (<code>gap</code>), никаких пробелов или <code>&amp;nbsp;</code> в HTML нет.</p>
+      </div>
+    </section>
+
+    <!-- ==================== ДЗ 10. GRID-КАТАЛОГ ==================== -->
+    <section id="hw10" class="hw" aria-labelledby="hw10-title">
+      <h2 id="hw10-title">ДЗ 10. Каталог на CSS Grid</h2>
+
+      <!-- ul/li: каталог — это список карточек; сетку задаёт CSS, а не пробелы -->
+      <ul class="catalog">
+        <li>
+          <article class="res-card">
+            <span class="badge">Новое</span>
+            <p class="res-cat">Категория: HTML</p>
+            <h3 class="res-title"><a href="https://developer.mozilla.org/ru/docs/Web/HTML">MDN: HTML</a></h3>
+            <p class="res-desc">Справочник по тегам и атрибутам с примерами.</p>
+          </article>
+        </li>
+        <li>
+          <article class="res-card">
+            <p class="res-cat">Категория: CSS</p>
+            <h3 class="res-title"><a href="https://developer.mozilla.org/ru/docs/Web/CSS">MDN: CSS</a></h3>
+            <p class="res-desc">Свойства, селекторы и объяснение каскада.</p>
+          </article>
+        </li>
+        <li>
+          <article class="res-card">
+            <p class="res-cat">Категория: Вёрстка</p>
+            <h3 class="res-title"><a href="https://developer.mozilla.org/ru/docs/Web/CSS/CSS_flexible_box_layout">Flexbox</a></h3>
+            <p class="res-desc">Одномерная раскладка: ряды и колонки.</p>
+          </article>
+        </li>
+        <li>
+          <article class="res-card">
+            <span class="badge">Популярное</span>
+            <p class="res-cat">Категория: Вёрстка</p>
+            <h3 class="res-title"><a href="https://developer.mozilla.org/ru/docs/Web/CSS/CSS_grid_layout">CSS Grid</a></h3>
+            <p class="res-desc">Двумерная раскладка: строки и колонки сразу.</p>
+          </article>
+        </li>
+        <li>
+          <article class="res-card">
+            <p class="res-cat">Категория: Доступность</p>
+            <h3 class="res-title"><a href="https://developer.mozilla.org/ru/docs/Web/Accessibility">Доступность</a></h3>
+            <p class="res-desc">Как сделать сайт удобным для всех пользователей.</p>
+          </article>
+        </li>
+        <li>
+          <article class="res-card">
+            <p class="res-cat">Категория: Практика</p>
+            <h3 class="res-title"><a href="https://web.dev/learn">web.dev Learn</a></h3>
+            <p class="res-desc">Короткие курсы по вёрстке и производительности.</p>
+          </article>
+        </li>
+      </ul>
+
+      <div class="report">
+        <h3>Описание и результат</h3>
+        <p><strong>Что сделано.</strong> Шесть карточек ресурсов (название, категория, описание) в <code>display:grid</code> с <code>gap</code>. На двух карточках есть бейдж.</p>
+        <h4>Как работает бейдж</h4>
+        <p>У карточки <code>position:relative</code>, у бейджа <code>position:absolute; top:12px; right:12px</code>. Координаты считаются от ближайшего позиционированного предка, то есть от самой карточки. Если убрать <code>relative</code>, бейдж «улетит» к ближайшему позиционированному предку или к краю страницы, а не карточки. Чтобы бейдж не перекрывал текст, у карточки сверху <code>padding:44px</code>.</p>
+        <h4>Результат</h4>
+        <p>Сетка не зависит от пробелов и переносов в HTML: колонки и интервалы задают <code>grid-template-columns</code> и <code>gap</code>. Число колонок меняется в ДЗ 11.</p>
+      </div>
+    </section>
+
+    <!-- ==================== ДЗ 11. АДАПТИВНОСТЬ ==================== -->
+    <section id="hw11" class="hw" aria-labelledby="hw11-title">
+      <h2 id="hw11-title">ДЗ 11. Адаптивность на трёх ширинах</h2>
+      <p>Демонстрация — каталог из ДЗ 10 выше и навигация вверху страницы. Меняйте ширину окна или включите режим устройства в DevTools (Ctrl+Shift+M).</p>
+
+      <div class="report">
+        <h3>Описание и результат</h3>
+        <p><strong>Что сделано.</strong> Подход mobile-first: базовые стили рассчитаны на 360px, а media queries <code>(min-width: 768px)</code> и <code>(min-width: 1280px)</code> усложняют раскладку.</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Что меняется на разных ширинах</caption>
+            <thead>
+              <tr>
+                <th scope="col">Ширина</th>
+                <th scope="col">Каталог</th>
+                <th scope="col">Навигация вверху страницы</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">360px</th>
+                <td>1 колонка</td>
+                <td>Сетка 2×5 (grid)</td>
+              </tr>
+              <tr>
+                <th scope="row">768px</th>
+                <td>2 колонки</td>
+                <td>Ряд с переносом (flex-wrap)</td>
+              </tr>
+              <tr>
+                <th scope="row">1280px</th>
+                <td>3 колонки</td>
+                <td>Ряд с переносом (flex-wrap)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>Изображения и скролл</h4>
+        <p><code>img, svg {max-width:100%; height:auto}</code> не даёт картинкам вылезать за родителя. Широкие элементы (таблицы, код, демо шириной 320px) прокручиваются внутри своих блоков (<code>overflow-x:auto</code>), а не всей страницы.</p>
+        <h4>Результат (проверка)</h4>
+        <p>На 360, 768 и 1280px текст читается, все кнопки и ссылки видны целиком. Горизонтального скролла у страницы нет. Проверка в консоли: <code>document.documentElement.scrollWidth &gt; document.documentElement.clientWidth</code> возвращает <code>false</code>.</p>
+      </div>
+    </section>
+
+    <!-- ==================== ДЗ 12. СОСТОЯНИЯ И АНИМАЦИЯ ==================== -->
+    <section id="hw12" class="hw" aria-labelledby="hw12-title">
+      <h2 id="hw12-title">ДЗ 12. Состояния элементов и умеренная анимация</h2>
+
+      <div class="btn-row">
+        <button class="btn" type="button">Сохранить</button>
+        <button class="btn" type="button" disabled>Недоступно</button>
+        <span class="status" role="status"><span class="dot" aria-hidden="true"></span>Идёт сохранение…</span>
+      </div>
+
+      <div class="report">
+        <h3>Описание и результат</h3>
+        <p><strong>Что сделано.</strong> У кнопки три состояния: <code>:hover</code> (цвет темнее), <code>:focus-visible</code> (толстый тёмный контур с отступом), <code>:disabled</code> (серая, курсор «нельзя»). Дополнительно <code>:active</code> (лёгкое сжатие).</p>
+        <h4>Анимации</h4>
+        <ul>
+          <li><strong>transition:</strong> плавная смена цвета и масштаба кнопки за 0.1–0.2 с.</li>
+          <li><strong>keyframes:</strong> <code>pulse</code> — зелёная точка рядом со статусом мягко «дышит».</li>
+        </ul>
+        <h4>Где движение помогает понять действие</h4>
+        <p>Плавное потемнение кнопки подтверждает, что курсор над ней. Сжатие при нажатии показывает, что клик принят. Пульсирующая точка сообщает, что процесс идёт, и это видно без чтения текста.</p>
+        <h4>Результат (проверка)</h4>
+        <p>Клавишей Tab фокус на кнопке хорошо заметен (контур не пропадает на фоне). Анимация малая и не закрывает текст. Для тех, кто отключил анимации в системе, действует <code>prefers-reduced-motion</code>: пульсация и transition выключаются.</p>
+      </div>
+    </section>
+
+    <!-- ==================== ДЗ 13. TAILWIND ==================== -->
+    <section id="hw13" class="hw" aria-labelledby="hw13-title">
+      <h2 id="hw13-title">ДЗ 13. Читаем utility-классы Tailwind</h2>
+
+      <!-- Живая демонстрация: обычный CSS из блока ДЗ 13 даёт то же, что дали бы классы Tailwind -->
+      <div class="tw-demo">
+        <span>Элемент 1</span>
+        <span>Элемент 2</span>
+        <span>Элемент 3</span>
+      </div>
+
+      <div class="report">
+        <h3>Описание и результат</h3>
+        <p><strong>Что сделано.</strong> Разобрал строку <code>flex flex-wrap gap-4 items-center p-4</code> и написал для неё обычный CSS. Tailwind не устанавливал (по условию).</p>
+        <div class="table-wrap">
+          <table>
+            <caption>Соответствие utility-классов и CSS</caption>
+            <thead>
+              <tr>
+                <th scope="col">Класс</th>
+                <th scope="col">Что делает</th>
+                <th scope="col">Эквивалент в CSS</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">flex</th>
+                <td>Включает flex-раскладку у контейнера</td>
+                <td><code>display: flex;</code></td>
+              </tr>
+              <tr>
+                <th scope="row">flex-wrap</th>
+                <td>Разрешает перенос элементов на новую строку</td>
+                <td><code>flex-wrap: wrap;</code></td>
+              </tr>
+              <tr>
+                <th scope="row">gap-4</th>
+                <td>Интервал между элементами 1rem (16px)</td>
+                <td><code>gap: 1rem;</code></td>
+              </tr>
+              <tr>
+                <th scope="row">items-center</th>
+                <td>Выравнивание по центру поперечной оси</td>
+                <td><code>align-items: center;</code></td>
+              </tr>
+              <tr>
+                <th scope="row">p-4</th>
+                <td>Внутренний отступ 1rem со всех сторон</td>
+                <td><code>padding: 1rem;</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h4>Эквивалентный фрагмент</h4>
+        <pre><code>.tw-demo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  padding: 1rem;
+}</code></pre>
+        <h4>Плюс и ограничение</h4>
+        <ul>
+          <li><strong>Плюс:</strong> стили пишутся прямо в разметке готовыми короткими классами, не нужно придумывать имена и переключаться между файлами. Значения берутся из единой шкалы (<code>gap-4</code> всегда 1rem), поэтому отступы единообразны.</li>
+          <li><strong>Ограничение:</strong> длинные строки классов засоряют HTML и их тяжело читать. Чтобы понимать запись, нужно знать названия классов, а повторяющийся набор приходится выносить в компонент.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== ДЗ 14. АДАПТИВНЫЙ КАТАЛОГ ==================== -->
+    <section id="hw14" class="hw" aria-labelledby="hw14-title">
+      <h2 id="hw14-title">ДЗ 14. Адаптивный каталог учебных ресурсов</h2>
+
+      <div class="page-demo">
+        <header class="demo-head">
+          <h3>Каталог учебных ресурсов</h3>
+          <p>Подборка материалов для изучения вёрстки</p>
+        </header>
+
+        <div class="demo-body">
+          <!-- Блок описания -->
+          <section aria-labelledby="c-about">
+            <h3 id="c-about">О каталоге</h3>
+            <p>Здесь собраны справочники и курсы по HTML, CSS и доступности. Нажмите на название карточки, чтобы открыть ресурс.</p>
+          </section>
+
+          <!-- Фильтры-заглушки: fieldset disabled отключает все поля, а подпись честно говорит, что поиска нет -->
+          <fieldset disabled>
+            <legend>Фильтры (демонстрация внешнего вида, поиск не работает)</legend>
+            <div class="field">
+              <label for="c-cat">Категория</label>
+              <select id="c-cat">
+                <option>Все категории</option>
+                <option>HTML</option>
+                <option>CSS</option>
+              </select>
+            </div>
+            <div class="field field--check">
+              <input id="c-free" type="checkbox">
+              <label for="c-free">Только бесплатные</label>
+            </div>
+          </fieldset>
+
+          <!-- Восемь карточек -->
+          <section aria-labelledby="c-list">
+            <h3 id="c-list">Ресурсы</h3>
+            <ul class="catalog">
+              <li>
+                <article class="res-card">
+                  <span class="badge">Новое</span>
+                  <p class="res-cat">Категория: Старт</p>
+                  <h4 class="res-title"><a href="https://developer.mozilla.org/ru/docs/Learn_web_development">Learn web development</a></h4>
+                  <p class="res-desc">Путь для новичка от первой страницы до проекта.</p>
+                </article>
+              </li>
+              <li>
+                <article class="res-card">
+                  <p class="res-cat">Категория: HTML</p>
+                  <h4 class="res-title"><a href="https://developer.mozilla.org/ru/docs/Web/HTML">MDN: HTML</a></h4>
+                  <p class="res-desc">Теги, атрибуты и примеры разметки.</p>
+                </article>
+              </li>
+              <li>
+                <article class="res-card">
+                  <p class="res-cat">Категория: CSS</p>
+                  <h4 class="res-title"><a href="https://developer.mozilla.org/ru/docs/Web/CSS">MDN: CSS</a></h4>
+                  <p class="res-desc">Свойства, селекторы и объяснение каскада.</p>
+                </article>
+              </li>
+              <li>
+                <article class="res-card">
+                  <p class="res-cat">Категория: Вёрстка</p>
+                  <h4 class="res-title"><a href="https://developer.mozilla.org/ru/docs/Web/CSS/CSS_flexible_box_layout">Flexbox</a></h4>
+                  <p class="res-desc">Одномерная раскладка: ряды и колонки.</p>
+                </article>
+              </li>
+              <li>
+                <article class="res-card">
+                  <span class="badge">Популярное</span>
+                  <p class="res-cat">Категория: Вёрстка</p>
+                  <h4 class="res-title"><a href="https://developer.mozilla.org/ru/docs/Web/CSS/CSS_grid_layout">CSS Grid</a></h4>
+                  <p class="res-desc">Двумерная раскладка строк и колонок.</p>
+                </article>
+              </li>
+              <li>
+                <article class="res-card">
+                  <p class="res-cat">Категория: Доступность</p>
+                  <h4 class="res-title"><a href="https://developer.mozilla.org/ru/docs/Web/Accessibility">Доступность</a></h4>
+                  <p class="res-desc">Как сделать сайт удобным для всех.</p>
+                </article>
+              </li>
+              <li>
+                <article class="res-card">
+                  <p class="res-cat">Категория: Практика</p>
+                  <h4 class="res-title"><a href="https://web.dev/learn">web.dev Learn</a></h4>
+                  <p class="res-desc">Короткие курсы по современной вёрстке.</p>
+                </article>
+              </li>
+              <li>
+                <article class="res-card">
+                  <p class="res-cat">Категория: Справочник</p>
+                  <h4 class="res-title"><a href="https://caniuse.com">Can I use</a></h4>
+                  <p class="res-desc">Проверка поддержки возможностей в браузерах.</p>
+                </article>
+              </li>
+            </ul>
+          </section>
+        </div>
+
+        <footer class="demo-foot">
+          <p>© 2026 Каталог ресурсов. Учебный проект, данные вымышленные.</p>
+        </footer>
+      </div>
+
+      <div class="report">
+        <h3>Описание и результат</h3>
+        <p><strong>Что сделано.</strong> Страница из шапки, блока описания, фильтров-заглушек, восьми карточек и подвала. Только HTML и CSS, без JavaScript и библиотек.</p>
+        <h4>Шаги</h4>
+        <ol>
+          <li>Разметил секции по смыслу: <code>header</code>, <code>section</code> с заголовками, список <code>ul</code> карточек, <code>footer</code>.</li>
+          <li>Сетку взял из ДЗ 10, а число колонок из ДЗ 11.</li>
+          <li>Состояния ссылок: <code>:link</code>, <code>:visited</code>, <code>:hover</code>, <code>:focus-visible</code>, <code>:active</code>.</li>
+          <li>Фильтры сделал в <code>fieldset disabled</code> с подписью «поиск не работает», чтобы не обещать функциональность.</li>
+        </ol>
+        <h4>Результат (проверки 360 / 768 / 1280px)</h4>
+        <ul>
+          <li><strong>360px:</strong> одна колонка, все 8 карточек доступны, текст читается, кнопок нет обрезанных.</li>
+          <li><strong>768px:</strong> две колонки.</li>
+          <li><strong>1280px:</strong> три колонки.</li>
+          <li>Горизонтального скролла нет, ссылки открываются и видны при Tab.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ==================== ДЗ 15. СТРАНИЦА СЕРВИСА ==================== -->
+    <section id="hw15" class="hw" aria-labelledby="hw15-title">
+      <h2 id="hw15-title">ДЗ 15. Интеграция и улучшение страницы сервиса</h2>
+
+      <div class="page-demo">
+        <header class="demo-head">
+          <h3>Школа «Каркас» (вымышленный учебный сервис)</h3>
+          <p>Короткие курсы по вёрстке для начинающих</p>
+          <!-- Понятная навигация внутри страницы сервиса -->
+          <nav class="demo-nav" aria-label="Навигация по странице сервиса">
+            <ul>
+              <li><a href="#s-benefits">Преимущества</a></li>
+              <li><a href="#s-courses">Курсы</a></li>
+              <li><a href="#s-apply">Заявка</a></li>
+            </ul>
+          </nav>
+        </header>
+
+        <div class="demo-body">
+          <section class="hero" aria-labelledby="s-about">
+            <div>
+              <h3 id="s-about">Учимся верстать шаг за шагом</h3>
+              <p>Практические занятия по HTML и CSS: маленькие задания, проверка кода и понятные разборы ошибок.</p>
+            </div>
+            <!-- Локальный SVG, alt описывает содержание -->
+            <img src="assets/hero.svg" alt="Схема макета страницы: шапка, боковая панель и три блока контента" width="480" height="320">
+          </section>
+
+          <section id="s-benefits" aria-labelledby="s-benefits-title">
+            <h3 id="s-benefits-title">Преимущества</h3>
+            <ul class="benefits">
+              <li>Небольшие группы и разбор каждой работы.</li>
+              <li>Только практика на вымышленных данных.</li>
+              <li>Занятия онлайн и очно.</li>
+            </ul>
+          </section>
+
+          <section id="s-courses" aria-labelledby="s-courses-title">
+            <h3 id="s-courses-title">Курсы</h3>
+            <ul class="catalog">
+              <li>
+                <article class="res-card">
+                  <span class="badge">Набор открыт</span>
+                  <p class="res-cat">8 недель</p>
+                  <h4 class="res-title"><a href="#s-apply">HTML с нуля</a></h4>
+                  <p class="res-desc">Теги, ссылки, формы и семантика.</p>
+                </article>
+              </li>
+              <li>
+                <article class="res-card">
+                  <p class="res-cat">10 недель</p>
+                  <h4 class="res-title"><a href="#s-apply">CSS и раскладка</a></h4>
+                  <p class="res-desc">Каскад, Flexbox, Grid и адаптивность.</p>
+                </article>
+              </li>
+              <li>
+                <article class="res-card">
+                  <p class="res-cat">4 недели</p>
+                  <h4 class="res-title"><a href="#s-apply">Доступность</a></h4>
+                  <p class="res-desc">Клавиатура, подписи, контраст и таблицы.</p>
+                </article>
+              </li>
+            </ul>
+          </section>
+
+          <section id="s-apply" aria-labelledby="s-apply-title">
+            <h3 id="s-apply-title">Заявка на курс</h3>
+            <p>Поля со звёздочкой (*) обязательны. Форма учебная: данные никуда не отправляются.</p>
+            <form action="#s-apply" method="get">
+              <div class="field">
+                <label for="s-name">Имя *</label>
+                <input id="s-name" name="name" type="text" required minlength="2" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="s-email">Email *</label>
+                <input id="s-email" name="email" type="email" required autocomplete="email" placeholder="ivan@example.com">
+              </div>
+              <div class="field">
+                <label for="s-course">Курс *</label>
+                <select id="s-course" name="course" required>
+                  <option value="">Выберите курс</option>
+                  <option value="html">HTML с нуля</option>
+                  <option value="css">CSS и раскладка</option>
+                  <option value="a11y">Доступность</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="s-msg">Сообщение</label>
+                <textarea id="s-msg" name="message" rows="3" maxlength="300"></textarea>
+              </div>
+              <div class="field field--check">
+                <input id="s-agree" name="agree" type="checkbox" required>
+                <label for="s-agree">Согласен с обработкой учебных данных *</label>
+              </div>
+              <button class="btn" type="submit">Отправить заявку</button>
+            </form>
+          </section>
+        </div>
+
+        <footer class="demo-foot">
+          <p>© 2026 Школа «Каркас». Учебный проект, все данные вымышленные.</p>
+        </footer>
+      </div>
+
+      <div class="report">
+        <h3>Описание и результат</h3>
+        <p><strong>Что сделано.</strong> На основе каталога собрал страницу вымышленного сервиса: описание, преимущества, карточки курсов, форма заявки, подвал. Локальные ресурсы: <code>assets/logo.svg</code> и <code>assets/hero.svg</code>. Metadata в <code>head</code>: <code>lang</code>, <code>charset</code>, <code>viewport</code>, <code>description</code>, <code>title</code>, <code>theme-color</code>, иконка. Навигация: ссылки-якоря и «Перейти к содержимому».</p>
+
+        <div class="table-wrap">
+          <table>
+            <caption>Исправления: что было и что стало</caption>
+            <thead>
+              <tr>
+                <th scope="col">№</th>
+                <th scope="col">Наблюдаемая проблема (было)</th>
+                <th scope="col">Исправление (стало)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">1. Доступность</th>
+                <td>В коде уроков стояло <code>outline: none</code> у кнопок. При Tab было не видно, где фокус.</td>
+                <td>Убрал <code>outline:none</code>, добавил <code>:focus-visible</code> с тёмным контуром и отступом. Добавил ссылку «Перейти к содержимому».</td>
+              </tr>
+              <tr>
+                <th scope="row">2. Раскладка</th>
+                <td>У карточек урока 3 была фиксированная высота <code>50px</code> и <code>overflow:hidden</code>: длинный текст обрезался.</td>
+                <td>Убрал фиксированную высоту, сделал <code>padding</code>, <code>flex</code>/<code>grid</code> с <code>gap</code>. Карточка растёт по содержимому.</td>
+              </tr>
+              <tr>
+                <th scope="row">3. Читаемость CSS</th>
+                <td>В уроке 2 цвета повторялись как hex-коды, а стиль задавался через <code>#id</code>. Чтобы перекрасить, нужно было править много мест и «бороться» со специфичностью.</td>
+                <td>Цвета вынес в переменные <code>--accent</code>, <code>--navy</code> и др., стили привязал к классам. Смена цвета — в одном месте.</td>
+              </tr>
+              <tr>
+                <th scope="row">4. Формы</th>
+                <td>В уроке 1 поля были без <code>label</code>: непонятно, что вводить, и клик по подписи ничего не делал.</td>
+                <td>Каждое поле получило <code>label for</code>, обязательные отмечены <code>required</code> и звёздочкой.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h4>Результат</h4>
+        <p>Форма с подписями и встроенной валидацией: пустая обязательная форма не отправляется. Горизонтального переполнения на 360, 768 и 1280px нет. Каждое исправление объяснено наблюдаемой проблемой, отдельное портфолио не создавалось.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <p>© 2026 Учебные домашние задания. Все данные вымышленные.</p>
+  </footer>
+</body>
+
+</html>
